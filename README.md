@@ -105,8 +105,8 @@ DEPLOYMENT_GUIDE.md       Step-by-step free-tier deployment guide
 ### With Docker Compose
 
 ```bash
-git clone https://github.com/Rabin-Mishra/Flutter_docs_project.git
-cd Flutter_docs_project
+git clone https://github.com/Rabin-Mishra/syncwrite.git
+cd syncwrite
 cp .env.example .env        # set a strong JWT_SECRET_KEY and your GOOGLE_CLIENT_ID
 docker compose up --build
 ```
@@ -191,7 +191,7 @@ These are the honest edges of the current design, and the areas I would work on 
 - **Concurrent edits are ordered, not transformed.** The server applies deltas in the order they arrive and relays them as they are. This works well for normal collaborative typing, but two users editing the *same position at the same instant* can see their copies drift apart until the document is reloaded. Doing this properly needs operational transformation (OT) or a CRDT, which is the main next step.
 - **Single server instance.** Rooms and presence live in one Node.js process's memory, so the backend cannot yet be scaled horizontally. Docker Compose and the deployment configs already provision Redis for a future Socket.IO Redis adapter (shared rooms and pub/sub across instances), but the server does not use it yet.
 - **Up to 5 seconds of edits are held in memory** before they are written to MongoDB. They are flushed on a normal shutdown, but a crash could lose them.
-- **No automated test suite** beyond the default Flutter widget test; testing during the project was manual and in-browser.
+- **No automated test suite yet**; testing during the project was manual and in-browser.
 
 ---
 
@@ -201,7 +201,7 @@ SyncWrite was built as a group final-year project by:
 
 - Aayush Karki
 - Anish Bista
-- **Rabin Mishra** — Backend real time sync, Devops and Deployment
+- **Rabin Mishra** — backend real-time sync, DevOps and deployment
 - Pragya Pokharel
 - Pankaj Kumar Yadav
 
