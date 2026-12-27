@@ -201,7 +201,7 @@ SyncWrite was built as a group final-year project by:
 
 - Aayush Karki
 - Anish Bista
-- **Rabin Mishra** — _describe your role here, for example: backend real-time sync (Socket.IO rooms, presence, persistence queue), deployment and DevOps_
+- **Rabin Mishra** — Backend real time sync, Devops and Deployment
 - Pragya Pokharel
 - Pankaj Kumar Yadav
 
