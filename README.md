@@ -11,11 +11,8 @@ SyncWrite lets several people edit the same rich-text document at the same time,
 
 It began as our **final-year engineering project (Project III)** for the Bachelor of Engineering in Information Technology at Cosmos College of Management and Technology (affiliated to Pokhara University), Nepal, and was graded **A**. This repository contains the project, later extended with containerisation and infrastructure-as-code.
 
-- **Live app:** https://thunderous-concha-167936.netlify.app/
-- **Backend health check:** `https://rabin2057-syncwrite-backend.hf.space/status`
+- **Live demo:** currently offline. The hosted backend is no longer running, so the app is best tried locally with Docker Compose (see [Running locally](#running-locally)).
 - **Project report and defence slides:** [`FinalDefenseFinalYearProj.pdf`](FinalDefenseFinalYearProj.pdf), [`FinalDefenseSlide FYP.pdf`](FinalDefenseSlide%20FYP.pdf)
-
-> The backend runs on a free Hugging Face Space and may take a little while to wake up on the first request.
 
 ---
 
@@ -75,7 +72,7 @@ Batching the writes keeps database load proportional to the number of *active do
 | Data | MongoDB (MongoDB Atlas in the hosted version) |
 | Containers | Multi-stage Dockerfiles (backend runs as a non-root user under `dumb-init`, with a health check; frontend served by Nginx), Docker Compose |
 | Infrastructure as code | Terraform (AWS VPC, public subnet, security group, EC2, Elastic IP) and Ansible (roles: `common`, `docker`, `app`, `ssl`) |
-| Hosting | Netlify (frontend), Hugging Face Spaces (backend) |
+| Hosting (previous) | Netlify (frontend), Hugging Face Spaces (backend); currently offline |
 
 ---
 
@@ -181,8 +178,8 @@ All routes except `/status` and `/api/signup` require an `x-auth-token` header.
 
 ## Deployment
 
-- **Free hosting:** [`DEPLOYMENT_GUIDE.md`](DEPLOYMENT_GUIDE.md) walks through MongoDB Atlas, a Hugging Face Space or Koyeb for the backend, and Netlify for the frontend.
-- **Own server on AWS:** `terraform/` creates a VPC, public subnet, security group, EC2 instance and Elastic IP; `ansible/site.yml` then installs Docker, deploys the stack with Docker Compose and sets up TLS with Let's Encrypt. This is a reference setup; the live demo uses the free hosts above.
+- **Free hosting:** the demo was previously hosted this way and is currently offline. [`DEPLOYMENT_GUIDE.md`](DEPLOYMENT_GUIDE.md) walks through MongoDB Atlas, a Hugging Face Space or Koyeb for the backend, and Netlify for the frontend.
+- **Own server on AWS:** `terraform/` creates a VPC, public subnet, security group, EC2 instance and Elastic IP; `ansible/site.yml` then installs Docker, deploys the stack with Docker Compose and sets up TLS with Let's Encrypt. This is a reference setup and is not currently deployed.
 
 ---
 
@@ -190,6 +187,7 @@ All routes except `/status` and `/api/signup` require an `x-auth-token` header.
 
 These are the honest edges of the current design, and the areas I would work on next:
 
+- **Sign-in must be hardened before any public deployment.** The `/api/signup` route currently trusts the e-mail address sent by the client instead of verifying the Google ID token on the server, and the JWT secret falls back to a default value when the environment variable is missing. Before deploying again, the server must verify the Google credential (for example with `google-auth-library`), refuse to start without a strong `JWT_SECRET_KEY`, and restrict CORS to the frontend's domain. The public demo will stay offline until this is done.
 - **Concurrent edits are ordered, not transformed.** The server applies deltas in the order they arrive and relays them as they are. This works well for normal collaborative typing, but two users editing the *same position at the same instant* can see their copies drift apart until the document is reloaded. Doing this properly needs operational transformation (OT) or a CRDT, which is the main next step.
 - **Single server instance.** Rooms and presence live in one Node.js process's memory, so the backend cannot yet be scaled horizontally. Docker Compose and the deployment configs already provision Redis for a future Socket.IO Redis adapter (shared rooms and pub/sub across instances), but the server does not use it yet.
 - **Up to 5 seconds of edits are held in memory** before they are written to MongoDB. They are flushed on a normal shutdown, but a crash could lose them.
